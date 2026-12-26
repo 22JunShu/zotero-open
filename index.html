@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Open in Zotero</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 15vh auto; padding: 0 1rem; }
+</style>
+</head>
+<body>
+<p id="msg">Opening in Zotero…</p>
+<p><a id="link" hidden>Click here if Zotero didn't open</a></p>
+<script>
+  // Usage:
+  //   ?ATTACHKEY                  open a PDF
+  //   ?ATTACHKEY&page=5           open a PDF at page 5
+  //   ?ATTACHKEY&group=12345      PDF in a group library
+  //   ?ITEMKEY&select             show the item in the library
+  function buildTarget(search) {
+    const key = search.slice(1).split("&")[0].replace(/=$/, "");
+    const q = new URLSearchParams(search);
+    const page = q.get("page"), group = q.get("group");
+    if (!/^[A-Z0-9]{8}$/.test(key)) return null;
+    if (page !== null && !/^\d+$/.test(page)) return null;
+    if (group !== null && !/^\d+$/.test(group)) return null;
+    const library = group ? "groups/" + group : "library";
+    if (q.has("select")) return "zotero://select/" + library + "/items/" + key;
+    return "zotero://open-pdf/" + library + "/items/" + key + (page ? "?page=" + page : "");
+  }
+  const target = buildTarget(location.search);
+  if (target) {
+    const a = document.getElementById("link");
+    a.href = target;
+    a.hidden = false;
+    location.href = target;
+  } else {
+    document.getElementById("msg").textContent = "This link has no valid Zotero key.";
+  }
+</script>
+</body>
+</html>
